@@ -1,0 +1,8 @@
+[package]
+name = "mu_cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+mu_lib = { path = "../mu_lib" }
+cpal = "0.18.2"
