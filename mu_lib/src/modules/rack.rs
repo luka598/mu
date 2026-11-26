@@ -1,0 +1,51 @@
+use crate::common::{DeviceInterface, MuValue, Registers, TICK_RATE};
+use std::{f32::consts::TAU};
+
+// --------------
+
+pub struct Synth {
+    regs: Registers,
+    //---
+    t: f32,
+}
+
+impl Synth {
+    pub fn new() -> Self {
+        Self {
+            regs: Registers::new(&["freq", "amp", "out"]),
+            //---
+            t: 0.0,
+        }
+    }
+}
+
+impl DeviceInterface for Synth {
+    fn tick(&mut self, steps: usize) {
+        let freq_buffer = self.read("freq").to_owned();
+        let freq = freq_buffer.last().map_or(0.0, |x| 24_000. * (*x as f32 / MuValue::MAX as f32));
+        let amp_buffer = self.read("amp").to_owned();
+        let amp = amp_buffer.last().map_or(0.0, |x| 1. * (*x as f32 / MuValue::MAX as f32));
+
+        for _ in 0..steps {
+            let step = TAU * freq / TICK_RATE;
+
+            let s = self.t.sin();
+
+            self.write("out", &((32768.0 + amp * 32767.0 * s) as MuValue));
+
+            self.t += step;
+            if self.t >= TAU {
+                self.t -= TAU;
+            }
+        }
+    }
+
+    fn reg_r<'a>(&'a self) -> &'a Registers {
+        &self.regs
+    }
+
+    fn reg_rw<'a>(&'a mut self) -> &'a mut Registers {
+        &mut self.regs
+    }
+}
+

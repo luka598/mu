@@ -1,5 +1,5 @@
-use crate::common::{DeviceInterface, MuValue, Registers, TICK_RATE};
-use std::{f32::consts::TAU};
+use crate::common::{DeviceInterface, MuValue, RegisterDeviceInterface, Registers, TICK_RATE};
+use std::f32::consts::TAU;
 
 // --------------
 
@@ -16,6 +16,16 @@ impl Synth {
             //---
             t: 0.0,
         }
+    }
+}
+
+impl RegisterDeviceInterface for Synth {
+    fn reg_r<'a>(&'a self) -> &'a Registers {
+        &self.regs
+    }
+
+    fn reg_rw<'a>(&'a mut self) -> &'a mut Registers {
+        &mut self.regs
     }
 }
 
@@ -38,14 +48,17 @@ impl DeviceInterface for Synth {
                 self.t -= TAU;
             }
         }
-
     }
 
-    fn reg_r<'a>(&'a self) -> &'a Registers {
-        &self.regs
+    fn meta(&self) -> &[String] {
+        self.reg_meta()
     }
 
-    fn reg_rw<'a>(&'a mut self) -> &'a mut Registers {
-        &mut self.regs
+    fn write(&mut self, reg: &str, data: &MuValue) {
+        self.reg_write(reg, data)
+    }
+
+    fn read(&mut self, reg: &str) -> &[MuValue] {
+        self.reg_read(reg)
     }
 }
